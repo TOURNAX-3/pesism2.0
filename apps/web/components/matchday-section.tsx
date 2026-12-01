@@ -300,16 +300,27 @@ async function LeaguePhase({ competition, overrideMatchday }: { competition: Sea
   );
 }
 
-const STAGE_ORDER: KnockoutMatch['stage'][] = ['quarter_final', 'semi_final', 'third_place', 'grand_final'];
+const STAGE_ORDER: KnockoutMatch['stage'][] = ['qualifier', 'quarter_final', 'semi_final', 'third_place', 'grand_final'];
 const STAGE_LABEL: Record<string, string> = {
+  qualifier: 'Qualifiers',
   quarter_final: 'Quarter-finals',
   semi_final: 'Semi-finals',
   third_place: 'Third place',
   grand_final: 'Final',
 };
+/** Two-line headline per stage — matches the "THE {STAGE}" treatment on the share posters. */
+const STAGE_HEADLINE: Record<string, [string, string]> = {
+  qualifier: ['The', 'Qualifiers.'],
+  quarter_final: ['The', 'Quarter-finals.'],
+  semi_final: ['The', 'Semi-finals.'],
+  third_place: ['Third', 'place.'],
+  grand_final: ['The', 'Final.'],
+};
 
 function knockoutCardLabel(stage: KnockoutMatch['stage'], indexInStage: number): string {
   switch (stage) {
+    case 'qualifier':
+      return `Q${indexInStage}`;
     case 'quarter_final':
       return `QF ${indexInStage}`;
     case 'semi_final':
@@ -328,13 +339,17 @@ function KnockoutPhase({ competition }: { competition: SeasonCompetition }) {
   const rounds = STAGE_ORDER.map((stage) => [stage, competition.knockoutMatches.filter((m) => m.stage === stage)] as const).filter(
     ([, matches]) => matches.length > 0,
   );
+  // The most advanced stage with any matches — earlier rounds stay as completed history
+  // underneath, so this is "what's happening now," not just the first round ever played.
+  const currentStage = rounds[rounds.length - 1]?.[0];
+  const headline = STAGE_HEADLINE[currentStage as string] ?? ['Knockouts', 'are live.'];
 
   return (
     <section className="section matchday" id="matchday" aria-labelledby="matchday-title">
       <div className="container">
         <div className="section__head">
-          <p className="matchday__eyebrow">Knockouts · Live</p>
-          <SplitHeading id="matchday-title" lines={['Win or', 'go home.']} />
+          <p className="matchday__eyebrow">Win or go home.</p>
+          <SplitHeading id="matchday-title" lines={headline} />
         </div>
 
         {!rounds.length ? (

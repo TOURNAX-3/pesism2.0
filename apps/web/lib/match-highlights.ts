@@ -16,13 +16,15 @@ export function matchHighlightLabel(item: MatchHighlightItem): string {
   const md = `MD ${item.matchday}`;
   if (item.stage && item.stage !== 'league') {
   const stageLabel =
-      item.stage === 'quarter_final'
-        ? 'Quarter-final'
-        : item.stage === 'semi_final'
-          ? 'Semi-final'
-          : item.stage === 'final'
-            ? 'Final'
-            : item.stage;
+      item.stage === 'qualifier'
+        ? 'Qualifier'
+        : item.stage === 'quarter_final'
+          ? 'Quarter-final'
+          : item.stage === 'semi_final'
+            ? 'Semi-final'
+            : item.stage === 'final'
+              ? 'Final'
+              : item.stage;
     return `${md} · ${stageLabel}`;
   }
   return `${md} · League`;

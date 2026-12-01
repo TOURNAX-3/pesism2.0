@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const STAGES: { value: MatchStage; label: string }[] = [
   { value: 'league', label: 'League' },
+  { value: 'qualifier', label: 'Qualifier' },
   { value: 'quarter_final', label: 'Quarter-final' },
   { value: 'semi_final', label: 'Semi-final' },
   { value: 'grand_final', label: 'Final' },

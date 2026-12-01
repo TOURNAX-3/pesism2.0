@@ -179,7 +179,7 @@ export type GenerateFixturesResult = {
   matchesCreated: number;
 };
 
-export type MatchStage = 'league' | 'quarter_final' | 'semi_final' | 'third_place' | 'grand_final';
+export type MatchStage = 'league' | 'qualifier' | 'quarter_final' | 'semi_final' | 'third_place' | 'grand_final';
 
 export type ScheduleFixtureBody = {
   matchday: number;
