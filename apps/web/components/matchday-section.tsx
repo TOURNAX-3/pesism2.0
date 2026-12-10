@@ -300,7 +300,7 @@ async function LeaguePhase({ competition, overrideMatchday }: { competition: Sea
   );
 }
 
-const STAGE_ORDER: KnockoutMatch['stage'][] = ['qualifier', 'quarter_final', 'semi_final', 'third_place', 'grand_final'];
+const STAGE_ORDER: KnockoutMatch['stage'][] = ['grand_final', 'third_place', 'semi_final', 'quarter_final', 'qualifier'];
 const STAGE_LABEL: Record<string, string> = {
   qualifier: 'Qualifiers',
   quarter_final: 'Quarter-finals',
@@ -339,9 +339,9 @@ function KnockoutPhase({ competition }: { competition: SeasonCompetition }) {
   const rounds = STAGE_ORDER.map((stage) => [stage, competition.knockoutMatches.filter((m) => m.stage === stage)] as const).filter(
     ([, matches]) => matches.length > 0,
   );
-  // The most advanced stage with any matches — earlier rounds stay as completed history
-  // underneath, so this is "what's happening now," not just the first round ever played.
-  const currentStage = rounds[rounds.length - 1]?.[0];
+  // The most advanced stage with any matches — STAGE_ORDER runs final-first, so that's the
+  // first entry that actually has matches, not just the first round ever played.
+  const currentStage = rounds[0]?.[0];
   const headline = STAGE_HEADLINE[currentStage as string] ?? ['Knockouts', 'are live.'];
 
   return (
@@ -359,7 +359,7 @@ function KnockoutPhase({ competition }: { competition: SeasonCompetition }) {
             </div>
           </div>
         ) : (
-          <div className="bracket" style={{ '--bracket-cols': rounds.length } as CSSProperties} data-stagger>
+          <div className="bracket" data-stagger>
             {rounds.map(([stage, matches]) => (
               <div className="bracket__round" data-reveal key={stage}>
                 <h4>{STAGE_LABEL[stage] ?? stage}</h4>

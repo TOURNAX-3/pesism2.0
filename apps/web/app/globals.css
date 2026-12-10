@@ -554,12 +554,14 @@ ul{list-style:none;margin:0;padding:0}
 /* =========================================================
    BRACKET (knockout phase)
    ========================================================= */
-.bracket{display:grid;grid-template-columns:1fr;gap:2rem}
-@media (min-width:900px){.bracket{grid-template-columns:repeat(var(--bracket-cols,2),minmax(0,1fr))}}
-.bracket__round h4{font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-2);margin:0 0 .9rem}
-/* auto-fit sizes against the round's own column, not the viewport — cards sit side by side
-   when a round has the room (e.g. the qualifiers round, alone, spanning the full width early
-   in the knockout stage) and fall back to one per row once more rounds share the bracket. */
+/* Each round is its own full-width section, stacked top to bottom in play order — not squeezed
+   side by side, which left later rounds (4+ columns) with barely room for one truncated card. */
+.bracket{display:flex;flex-direction:column;gap:2.75rem}
+.bracket__round{padding-top:1.75rem;border-top:1px solid var(--line-2)}
+.bracket__round:first-child{padding-top:0;border-top:none}
+.bracket__round h4{font-family:var(--font-headline);font-size:1.3rem;letter-spacing:.02em;text-transform:uppercase;color:var(--color-ink);margin:0 0 1.1rem}
+/* Cards auto-fit the full-width row now, so a round with 1-2 matches centers them at a
+   comfortable size and a round with 4 (e.g. quarter-finals) wraps into a tidy grid. */
 .bracket__round .match-cards{grid-template-columns:repeat(auto-fit,minmax(300px,440px));justify-content:center}
 .bracket__round .match-card__label{display:inline-flex;align-items:center;padding:.3rem .7rem;border-radius:var(--r-pill);background:rgba(var(--color-accent-2-rgb),.16);border:1px solid rgba(var(--color-accent-2-rgb),.4);color:var(--color-accent-2)}
 
