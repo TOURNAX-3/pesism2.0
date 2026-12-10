@@ -6,6 +6,8 @@ import {
   longestCleanSheetRun,
   blanksCount,
   biggestHaul,
+  mostWins,
+  bestDefence,
   type Match,
 } from '../src/index.ts';
 
@@ -69,4 +71,25 @@ test('biggestHaul: the single-match max and the opponent that day', () => {
 
 test('biggestHaul: null when the player has no counted matches', () => {
   assert.equal(biggestHaul('z', [m('1', 1, 'a', 'b', 2, 1)]), null);
+});
+
+test('mostWins: counts wins across whatever matches are passed in, any stage', () => {
+  const matches = [
+    m('1', 1, 'a', 'b', 2, 1), // a wins
+    m('2', 2, 'b', 'a', 1, 1), // draw
+    m('3', 10, 'a', 'c', 3, 0, 'resolved'), // a wins (e.g. a qualifier result)
+    m('4', 11, 'c', 'a', 0, 4, 'resolved'), // a wins (e.g. a QF result)
+  ];
+  const ranked = mostWins(['a', 'b', 'c'], matches);
+  assert.deepEqual(ranked[0], { playerId: 'a', wins: 3 });
+});
+
+test('bestDefence: fewest conceded first, across whatever matches are passed in', () => {
+  const matches = [
+    m('1', 1, 'a', 'b', 0, 1), // a concedes 1
+    m('2', 2, 'c', 'a', 0, 2), // a concedes 0
+    m('3', 10, 'b', 'c', 3, 3, 'resolved'),
+  ];
+  const ranked = bestDefence(['a', 'b', 'c'], matches);
+  assert.deepEqual(ranked[0], { playerId: 'a', conceded: 1, played: 2 });
 });

@@ -69,6 +69,42 @@ export function blanksCount(playerId: PlayerId, matches: Match[]): number {
   return n;
 }
 
+/**
+ * Most-wins leaderboard: how many counted matches each participant won. Unlike `computeStandings`,
+ * this takes whatever `matches` it's given as-is (league, knockouts, or both) — callers decide
+ * which stages count.
+ */
+export function mostWins(players: PlayerId[], matches: Match[]): Array<{ playerId: PlayerId; wins: number }> {
+  const wins = new Map(players.map((p) => [p, 0]));
+  for (const m of countedSortedByMatchday(matches)) {
+    if (m.homeGoals! > m.awayGoals! && wins.has(m.homeId)) wins.set(m.homeId, wins.get(m.homeId)! + 1);
+    else if (m.awayGoals! > m.homeGoals! && wins.has(m.awayId)) wins.set(m.awayId, wins.get(m.awayId)! + 1);
+  }
+  return [...wins.entries()]
+    .map(([playerId, w]) => ({ playerId, wins: w }))
+    .sort((a, b) => b.wins - a.wins || a.playerId.localeCompare(b.playerId));
+}
+
+/**
+ * Best-defence leaderboard: total goals conceded across counted matches (fewest first). Same
+ * stage-agnostic shape as `mostWins`/`topScorers` — pass in whichever matches should count.
+ */
+export function bestDefence(
+  players: PlayerId[],
+  matches: Match[],
+): Array<{ playerId: PlayerId; conceded: number; played: number }> {
+  const rows = new Map(players.map((p) => [p, { conceded: 0, played: 0 }]));
+  for (const m of countedSortedByMatchday(matches)) {
+    const home = rows.get(m.homeId);
+    if (home) { home.conceded += m.awayGoals!; home.played++; }
+    const away = rows.get(m.awayId);
+    if (away) { away.conceded += m.homeGoals!; away.played++; }
+  }
+  return [...rows.entries()]
+    .map(([playerId, r]) => ({ playerId, ...r }))
+    .sort((a, b) => a.conceded - b.conceded || a.playerId.localeCompare(b.playerId));
+}
+
 /** The most goals the player scored in a single counted match, and who they scored them against. */
 export function biggestHaul(
   playerId: PlayerId,

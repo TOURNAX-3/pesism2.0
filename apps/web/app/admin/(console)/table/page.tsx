@@ -1,5 +1,5 @@
 import { computeStandings, topScorers } from '@tournax/core';
-import { fetchSeasonCompetition } from '@/lib/season-competition';
+import { fetchSeasonCompetition, fullMatchHistory } from '@/lib/season-competition';
 import { AdminStandingsView } from '@/components/admin-standings-view';
 import { AdminFairPlayView } from '@/components/admin-fair-play-view';
 import { AdminApiStatus } from '@/components/admin-api-status';
@@ -21,7 +21,7 @@ export default async function AdminTablePage() {
     competition?.hasResults === true
       ? {
           table: computeStandings(competition.players.map((p) => p.id), competition.matches, competition.points),
-          scorers: topScorers(competition.players.map((p) => p.id), competition.matches),
+          scorers: topScorers(competition.players.map((p) => p.id), fullMatchHistory(competition)),
         }
       : null;
 

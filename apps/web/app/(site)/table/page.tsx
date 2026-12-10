@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { computeStandings, rankGroup, topScorers, type StandingRow } from '@tournax/core';
-import { fetchSeasonCompetition, type SeasonCompetition } from '@/lib/season-competition';
+import { computeStandings, rankGroup, topScorers, mostWins, bestDefence, type StandingRow } from '@tournax/core';
+import { fetchSeasonCompetition, fullMatchHistory, type SeasonCompetition } from '@/lib/season-competition';
 import { CompetitionComingSoon } from '@/components/competition-coming-soon';
 import { LeagueTable } from '@/components/league-table';
 import { TopScorers } from '@/components/top-scorers';
+import { StatLeaders } from '@/components/stat-leaders';
 import { ShareImageActions } from '@/components/share-image-actions';
 import { latestCompletedMatchday } from '@/lib/matchday-status';
 import { getGroupTablesData, getMatchdayTableData, posterVersion } from '@/lib/share/data';
@@ -50,8 +51,11 @@ export default async function TablePage({
     competition && live && tab === 'overall'
       ? computeStandings(competition.players.map((p) => p.id), competition.matches, competition.points)
       : [];
-  const overallScorers =
-    competition && live && tab === 'overall' ? topScorers(competition.players.map((p) => p.id), competition.matches) : [];
+  const seasonMatches = competition ? fullMatchHistory(competition) : [];
+  const playerIds = competition?.players.map((p) => p.id) ?? [];
+  const overallScorers = competition && live && tab === 'overall' ? topScorers(playerIds, seasonMatches) : [];
+  const overallMostWins = competition && live && tab === 'overall' ? mostWins(playerIds, seasonMatches) : [];
+  const overallBestDefence = competition && live && tab === 'overall' ? bestDefence(playerIds, seasonMatches) : [];
 
   return (
     <section className="section standings" style={{ paddingTop: 'calc(var(--header-h) + 2rem)' }}>
@@ -152,6 +156,40 @@ export default async function TablePage({
                 <TopScorers scorers={overallScorers} playerNames={playerNames} playerCrests={playerCrests} />
               ) : (
                 <CompetitionComingSoon label="No goals yet. The strikers are warming up." />
+              )}
+            </div>
+
+            <div className="card" data-reveal>
+              <div className="card__head">
+                <h3>Most wins</h3>
+                {live ? <span className="pill pill--live">Live</span> : <span className="pill pill--muted">Coming soon</span>}
+              </div>
+              {live ? (
+                <StatLeaders
+                  rows={overallMostWins.map((r) => ({ playerId: r.playerId, value: r.wins }))}
+                  unit="W"
+                  playerNames={playerNames}
+                  playerCrests={playerCrests}
+                />
+              ) : (
+                <CompetitionComingSoon label="No wins yet. Everyone's still 0-0." />
+              )}
+            </div>
+
+            <div className="card" data-reveal>
+              <div className="card__head">
+                <h3>Best defence</h3>
+                {live ? <span className="pill pill--live">Live</span> : <span className="pill pill--muted">Coming soon</span>}
+              </div>
+              {live ? (
+                <StatLeaders
+                  rows={overallBestDefence.map((r) => ({ playerId: r.playerId, value: r.conceded }))}
+                  unit="CONC"
+                  playerNames={playerNames}
+                  playerCrests={playerCrests}
+                />
+              ) : (
+                <CompetitionComingSoon label="No goals conceded yet — nobody's been scored on." />
               )}
             </div>
           </div>

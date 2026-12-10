@@ -9,7 +9,7 @@ import { PlayersCarousel } from '@/components/players-carousel';
 import { QuoteDivider } from '@/components/quote-divider';
 import { SponsorTicker } from '@/components/sponsor-ticker';
 import { StandingsSection } from '@/components/standings-section';
-import { fetchSeasonCompetition } from '@/lib/season-competition';
+import { deriveChampion, fetchSeasonCompetition } from '@/lib/season-competition';
 
 export default async function Home({
   searchParams,
@@ -23,11 +23,12 @@ export default async function Home({
   const competition = await fetchSeasonCompetition();
   const status = phase ?? competition?.status ?? 'draft';
   const registrationOpen = status === 'registration';
+  const champion = competition ? deriveChampion(competition) : null;
 
   return (
     <>
       <SponsorTicker />
-      <Hero registrationOpen={registrationOpen} />
+      <Hero registrationOpen={registrationOpen} champion={champion} />
       <MatchdaySection phase={phase} md={Number.isFinite(md) ? md : undefined} />
       <Format />
       <GroupDrawSection />

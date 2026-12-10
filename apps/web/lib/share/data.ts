@@ -3,6 +3,8 @@ import {
   computeStandings,
   rankGroup,
   topScorers,
+  mostWins,
+  bestDefence,
   positionsAfterMatchday,
   cleanSheetCount,
   longestCleanSheetRun,
@@ -595,15 +597,16 @@ export async function getGoldenBootData(useSample: boolean): Promise<GoldenBootD
   if (useSample) return sample.sampleGoldenBoot;
   const ctx = await seasonOverContext();
   if (!ctx) return null;
-  const { comp, players } = ctx;
+  const { comp, players, allMatches } = ctx;
   const playerIds = comp.players.map((p) => p.id);
-  const scorers = topScorers(playerIds, comp.matches);
+  // Golden Boot counts every stage — league, qualifiers, QF/SF/final — not league goals alone.
+  const scorers = topScorers(playerIds, allMatches);
   const leaderEntry = scorers[0];
   const leader = players.get(leaderEntry.playerId);
   if (!leader) return null;
 
-  const leaderRow = computeStandings([leaderEntry.playerId], comp.matches, comp.points)[0];
-  const haul = biggestHaul(leaderEntry.playerId, comp.matches);
+  const leaderRow = computeStandings([leaderEntry.playerId], allMatches, comp.points)[0];
+  const haul = biggestHaul(leaderEntry.playerId, allMatches);
   const opponent = haul ? players.get(haul.opponentId) : null;
 
   const chasers: ChaserRow[] = scorers.slice(1, 5).map((s, i) => {
@@ -619,7 +622,7 @@ export async function getGoldenBootData(useSample: boolean): Promise<GoldenBootD
     matches: leaderRow.played,
     goalDiff: leaderRow.goalDiff,
     biggestHaul: haul && opponent ? { goals: haul.goals, opponentShort: initialsFor(opponent.teamName ?? opponent.name) } : null,
-    blanks: blanksCount(leaderEntry.playerId, comp.matches),
+    blanks: blanksCount(leaderEntry.playerId, allMatches),
     chasers,
   };
 }
@@ -640,26 +643,33 @@ export async function getGoldenGloveData(useSample: boolean): Promise<GoldenGlov
   if (useSample) return sample.sampleGoldenGlove;
   const ctx = await seasonOverContext();
   if (!ctx) return null;
-  const { comp, players } = ctx;
+  const { comp, players, allMatches } = ctx;
   const playerIds = comp.players.map((p) => p.id);
-  const table = computeStandings(playerIds, comp.matches, comp.points);
-  const maxPlayed = Math.max(0, ...table.map((r) => r.played));
-  const eligible = table.filter((r) => r.played >= maxPlayed && r.played > 0);
+  // Best defence counts every stage — league, qualifiers, QF/SF/final — not league goals alone.
+  const defence = bestDefence(playerIds, allMatches);
+  const maxPlayed = Math.max(0, ...defence.map((r) => r.played));
+  const eligible = defence.filter((r) => r.played >= maxPlayed && r.played > 0);
   if (!eligible.length) return null;
 
+  const winCounts = mostWins(playerIds, allMatches);
+  const winsById = new Map(winCounts.map((w) => [w.playerId, w.wins]));
+  const goalDiffById = new Map(
+    computeStandings(playerIds, allMatches, comp.points).map((r) => [r.playerId, r.goalDiff]),
+  );
+
   eligible.sort((a, b) => {
-    if (a.goalsAgainst !== b.goalsAgainst) return a.goalsAgainst - b.goalsAgainst;
-    const csA = cleanSheetCount(a.playerId, comp.matches);
-    const csB = cleanSheetCount(b.playerId, comp.matches);
+    if (a.conceded !== b.conceded) return a.conceded - b.conceded;
+    const csA = cleanSheetCount(a.playerId, allMatches);
+    const csB = cleanSheetCount(b.playerId, allMatches);
     if (csA !== csB) return csB - csA;
-    return b.goalDiff - a.goalDiff;
+    return (goalDiffById.get(b.playerId) ?? 0) - (goalDiffById.get(a.playerId) ?? 0);
   });
 
   const winnerRow = eligible[0];
   const leader = players.get(winnerRow.playerId);
   if (!leader) return null;
 
-  const ranked = [...table].sort((a, b) => a.goalsAgainst - b.goalsAgainst);
+  const ranked = [...defence].sort((a, b) => a.conceded - b.conceded);
   const second = ranked.find((r) => r.playerId !== winnerRow.playerId);
 
   const chasers: ChaserRow[] = ranked
@@ -667,18 +677,18 @@ export async function getGoldenGloveData(useSample: boolean): Promise<GoldenGlov
     .slice(0, 4)
     .map((row, i) => {
       const p = players.get(row.playerId);
-      return { ...(p ? badgeFor(p) : sample.sampleGoldenGlove.chasers[0]), pos: i + 2, player: p?.name ?? '—', value: String(row.goalsAgainst) };
+      return { ...(p ? badgeFor(p) : sample.sampleGoldenGlove.chasers[0]), pos: i + 2, player: p?.name ?? '—', value: String(row.conceded) };
     });
 
   return {
     leader: sideFor(leader),
-    conceded: winnerRow.goalsAgainst,
+    conceded: winnerRow.conceded,
     matches: winnerRow.played,
-    wins: winnerRow.won,
-    fewerThanSecond: (second?.goalsAgainst ?? winnerRow.goalsAgainst) - winnerRow.goalsAgainst,
-    concededPerMatch: winnerRow.played ? Number((winnerRow.goalsAgainst / winnerRow.played).toFixed(2)) : 0,
-    cleanSheets: cleanSheetCount(winnerRow.playerId, comp.matches),
-    longestRun: longestCleanSheetRun(winnerRow.playerId, comp.matches),
+    wins: winsById.get(winnerRow.playerId) ?? 0,
+    fewerThanSecond: (second?.conceded ?? winnerRow.conceded) - winnerRow.conceded,
+    concededPerMatch: winnerRow.played ? Number((winnerRow.conceded / winnerRow.played).toFixed(2)) : 0,
+    cleanSheets: cleanSheetCount(winnerRow.playerId, allMatches),
+    longestRun: longestCleanSheetRun(winnerRow.playerId, allMatches),
     chasers,
   };
 }

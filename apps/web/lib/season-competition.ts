@@ -125,6 +125,50 @@ export async function fetchSeasonCompetition(season = CURRENT_SEASON): Promise<S
   }
 }
 
+/**
+ * Every counted match across the whole season — league plus qualifiers/QF/SF/final — for
+ * leaderboards that should span the full tournament (Golden Boot, most wins, best defence).
+ * Standings (`computeStandings`/`rankGroup`) stay league-only; don't feed this to those.
+ */
+export function fullMatchHistory(competition: SeasonCompetition): Match[] {
+  return [...competition.matches, ...competition.knockoutMatches];
+}
+
+export type ChampionBanner = {
+  winnerName: string;
+  winnerTeamName: string | null;
+  runnerUpName: string;
+  runnerUpTeamName: string | null;
+  winnerGoals: number;
+  runnerUpGoals: number;
+};
+
+/**
+ * Champion banner info for the home hero, derived straight from the grand-final fixture —
+ * returns null until that match is actually played (counted), never hardcoded.
+ */
+export function deriveChampion(competition: SeasonCompetition): ChampionBanner | null {
+  const final = competition.knockoutMatches.find((m) => m.stage === 'grand_final');
+  if (!final || final.homeGoals === null || final.awayGoals === null) return null;
+  if (!['confirmed', 'resolved', 'forfeit'].includes(final.status)) return null;
+
+  const homeWon = final.homeGoals >= final.awayGoals;
+  const winnerId = homeWon ? final.homeId : final.awayId;
+  const runnerUpId = homeWon ? final.awayId : final.homeId;
+  const winner = competition.players.find((p) => p.id === winnerId);
+  const runnerUp = competition.players.find((p) => p.id === runnerUpId);
+  if (!winner || !runnerUp) return null;
+
+  return {
+    winnerName: winner.name,
+    winnerTeamName: winner.teamName,
+    runnerUpName: runnerUp.name,
+    runnerUpTeamName: runnerUp.teamName,
+    winnerGoals: homeWon ? final.homeGoals : final.awayGoals,
+    runnerUpGoals: homeWon ? final.awayGoals : final.homeGoals,
+  };
+}
+
 export type MatchSide = {
   playerId: string;
   playerName: string;

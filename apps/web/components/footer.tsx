@@ -25,6 +25,7 @@ export function Footer() {
               <li><a href="/#format">Format</a></li>
               <li><a href="/table">Standings</a></li>
               <li><a href="/fixtures">Fixtures</a></li>
+              <li><a href="/hall-of-fame">Hall of fame</a></li>
             </ul>
           </nav>
           <nav className="footer__col" aria-label="Community">

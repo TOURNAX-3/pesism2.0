@@ -5,13 +5,20 @@ import {
   registrationWindowSummary,
   spotsLabel as registrationSpotsLabel,
 } from '@/lib/registration-window';
+import type { ChampionBanner } from '@/lib/season-competition';
 import { Button } from './ui/button';
 
 function d(ms: number): CSSProperties {
   return { '--d': `${ms}ms` } as CSSProperties;
 }
 
-export async function Hero({ registrationOpen }: { registrationOpen: boolean }) {
+export async function Hero({
+  registrationOpen,
+  champion,
+}: {
+  registrationOpen: boolean;
+  champion?: ChampionBanner | null;
+}) {
   const window = registrationOpen ? await fetchRegistrationWindow() : null;
   const spotsLabel = registrationSpotsLabel(window);
   const windowLine = registrationWindowSummary(window);
@@ -27,44 +34,89 @@ export async function Hero({ registrationOpen }: { registrationOpen: boolean }) 
 
       <div className="hero__layout">
         <div className="hero__content">
-          <h1 className="hero__title" id="hero-title">
-            <span className="row">
-              <span className="word"><span style={d(250)}>Welcome to</span></span>
-            </span>
-            <span className="row">
-              <span className="word"><span className="accent" style={d(550)}>TOURNAX</span></span>
-            </span>
-            <span className="row">
-              <span className="word"><span style={d(700)}>PESISM</span></span> <span className="word"><span style={d(850)}>2.0</span></span>
-            </span>
-          </h1>
+          {champion ? (
+            <>
+              <h1 className="hero__title" id="hero-title">
+                <span className="row">
+                  <span className="word"><span style={d(250)}>PESISM 2.0</span></span>
+                </span>
+                <span className="row">
+                  <span className="word"><span className="accent" style={d(550)}>Champion</span></span>
+                </span>
+                <span className="row">
+                  <span className="word"><span style={d(700)}>{champion.winnerName}</span></span>
+                </span>
+              </h1>
 
-          <div className="hero__sub">
-            <p className="hero__tagline" data-hero style={d(1000)}>The group chat ends here. The pitch decides.</p>
-            <p className="hero__desc" data-hero style={d(1100)}>
-              The banter&rsquo;s been loud all year. Now it gets settled. One league, one champion, and a group chat that never forgets.
-            </p>
-            <div className="hero__ctas" data-hero style={d(1200)}>
-              {registrationOpen ? (
-                <Button className="btn btn--primary" type="button" data-open-register>
-                  Claim your spot
-                </Button>
-              ) : null}
-              <a className="btn--text" href="#standings">
-                See the table
-              </a>
-              <a className="btn--text" href="/rules">
-                Rules &amp; regulations
-              </a>
-            </div>
-          </div>
+              <div className="hero__sub">
+                <p className="hero__tagline" data-hero style={d(1000)}>
+                  {champion.winnerName} &middot; {champion.winnerTeamName ?? 'Team pending'} &middot; {champion.winnerGoals}
+                  &ndash;{champion.runnerUpGoals} v {champion.runnerUpTeamName ?? 'Team pending'}
+                </p>
+                <p className="hero__desc" data-hero style={d(1100)}>
+                  The group chat argued all season. {champion.winnerTeamName ?? champion.winnerName} just ended the debate &mdash;
+                  champions of PESISM 2.0.
+                </p>
+                <div className="hero__ctas" data-hero style={d(1200)}>
+                  <a className="btn--text" href="#standings">
+                    See the table
+                  </a>
+                  <a className="btn--text" href="/hall-of-fame">
+                    Hall of fame
+                  </a>
+                  <a className="btn--text" href="/rules">
+                    Rules &amp; regulations
+                  </a>
+                </div>
+              </div>
 
-          <ul className="hero__facts" data-hero style={d(1300)}>
-            {registrationOpen && spotsLabel ? <li>{spotsLabel}</li> : null}
-            <li>Free entry</li>
-            {registrationOpen && windowLine ? <li>{windowLine}</li> : null}
-            <li>1 crown</li>
-          </ul>
+              <ul className="hero__facts" data-hero style={d(1300)}>
+                <li>Free entry</li>
+                <li>1 crown</li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <h1 className="hero__title" id="hero-title">
+                <span className="row">
+                  <span className="word"><span style={d(250)}>Welcome to</span></span>
+                </span>
+                <span className="row">
+                  <span className="word"><span className="accent" style={d(550)}>TOURNAX</span></span>
+                </span>
+                <span className="row">
+                  <span className="word"><span style={d(700)}>PESISM</span></span> <span className="word"><span style={d(850)}>2.0</span></span>
+                </span>
+              </h1>
+
+              <div className="hero__sub">
+                <p className="hero__tagline" data-hero style={d(1000)}>The group chat ends here. The pitch decides.</p>
+                <p className="hero__desc" data-hero style={d(1100)}>
+                  The banter&rsquo;s been loud all year. Now it gets settled. One league, one champion, and a group chat that never forgets.
+                </p>
+                <div className="hero__ctas" data-hero style={d(1200)}>
+                  {registrationOpen ? (
+                    <Button className="btn btn--primary" type="button" data-open-register>
+                      Claim your spot
+                    </Button>
+                  ) : null}
+                  <a className="btn--text" href="#standings">
+                    See the table
+                  </a>
+                  <a className="btn--text" href="/rules">
+                    Rules &amp; regulations
+                  </a>
+                </div>
+              </div>
+
+              <ul className="hero__facts" data-hero style={d(1300)}>
+                {registrationOpen && spotsLabel ? <li>{spotsLabel}</li> : null}
+                <li>Free entry</li>
+                {registrationOpen && windowLine ? <li>{windowLine}</li> : null}
+                <li>1 crown</li>
+              </ul>
+            </>
+          )}
         </div>
 
         <div className="hero__visual" data-hero style={d(750)}>
